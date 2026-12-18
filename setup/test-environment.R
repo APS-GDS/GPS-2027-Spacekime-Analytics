@@ -8,10 +8,25 @@
 # prebuilds and post-create logs surface problems early. Informational checks
 # (Python / lightkurve) never change the exit status: the Kepler notebook has
 # a built-in pure-R fallback for them.
+#
+# v1.1 (2026-12-19): crash fix. In R >= 4.5, data.frame() treats a NULL or
+#   zero-length column as a 0-ROW argument, so a NULL `note` (which the old
+#   check 3 produced exactly when ALL packages were installed!) aborted the
+#   whole test with
+#       Error in data.frame(...) : arguments imply differing number of rows: 1, 0
+#   The `add()` helper now coerces every column to length 1, and check 3
+#   never returns NULL. The crash was therefore a *symptom of success*:
+#   it could only fire in a fully provisioned environment.
 # =============================================================================
 
 results <- list()
 add <- function(check, critical, ok, note = "") {
+    ## Defensive: a smoke-test helper must never crash the test itself.
+    if (is.null(check) || length(check) == 0L) check <- "(missing)"
+    check    <- as.character(check)[[1L]]
+    critical <- isTRUE(critical)
+    if (is.null(note) || length(note) == 0L) note <- ""
+    note <- as.character(note)[[1L]]
     results[[length(results) + 1L]] <<- data.frame(
         check    = check,
         critical = critical,
@@ -41,8 +56,13 @@ add("CRAN repositories configured (P3M/CRAN)", TRUE, repos_ok,
 need <- c("tidyverse", "viridis", "gridExtra", "httr", "jsonlite", "CircStats",
           "FITSio", "plotly", "rgl", "manipulateWidget", "rmarkdown", "knitr")
 have <- need %in% rownames(installed.packages())
+pkgs_note <- if (all(have)) {
+    "all installed (setup/install-packages.R)"
+} else {
+    paste("missing:", paste(need[!have], collapse = ", "))
+}
 add(sprintf("all %d tutorial R packages installed", length(need)), TRUE,
-    all(have), if (!all(have)) paste("missing:", paste(need[!have], collapse = ", ")))
+    all(have), pkgs_note)
 
 # ---- 4. tidyverse actually loads ----------------------------------------------
 tv_ok <- tryCatch({
