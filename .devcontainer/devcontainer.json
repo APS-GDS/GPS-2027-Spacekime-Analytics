@@ -1,0 +1,39 @@
+{
+  "name": "APS-GDS GPS-2027 Spacekime (R 4.5 + RStudio Server + Copilot)",
+  "image": "ghcr.io/rocker-org/devcontainer/r-ver:4.5",
+
+  "features": {
+    "ghcr.io/rocker-org/devcontainer-features/rstudio-server": {},
+    "ghcr.io/rocker-org/devcontainer-features/pandoc:1": {},
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+
+  "forwardPorts": [8787],
+
+  "portsAttributes": {
+    "8787": {
+      "label": "RStudio Server",
+      "onAutoForward": "openBrowser"
+    }
+  },
+
+  "postCreateCommand": "bash setup/post-create.sh",
+  "postAttachCommand": {
+    "rstudio": "rserver"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "REditorSupport.r",
+        "rdebugger.r-debugger"
+      ],
+      "settings": {
+        "r.consolePath": "arf",
+        "r.bracketedPaste": true
+      }
+    }
+  }
+}
