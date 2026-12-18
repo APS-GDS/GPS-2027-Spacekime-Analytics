@@ -1,0 +1,23 @@
+# ---- R / RStudio session artifacts ----
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+*.Rapp.history
+.Renviron
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- Data caches -----------------------------------------------------------
+# NOTE (instructors): we deliberately COMMIT the Kepler data cache
+# `kepler_lightcurves_100.rds` (repo root AND notebooks/) once generated,
+# so students skip the 5-20 minute live download during the session.
+# Uncomment the next line only if you prefer NOT to commit cached data.
+# *.rds
