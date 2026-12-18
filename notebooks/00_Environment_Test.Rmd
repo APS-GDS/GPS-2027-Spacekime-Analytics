@@ -1,0 +1,121 @@
+---
+title: "GPS-2027 Tutorial - Environment Self-Check"
+author: "APS-GDS / SOCR"
+date: "`r format(Sys.time(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+Welcome to the **APS Global Physics Summit 2027 GDS tutorial**! This short
+notebook verifies that your cloud environment is ready. Nothing is installed
+on your laptop - everything runs in your personal GitHub Codespace.
+
+**How to use this notebook:**
+
+* In **RStudio** (the browser tab that opened automatically): click the green
+  arrow at the top-right of each gray code chunk, or put your cursor in the
+  chunk and press `Ctrl+Enter` (Windows/Linux) or `Cmd+Enter` (Mac).
+* In **VS Code** (the main web editor): click `Execute Cell` above each chunk.
+* Alternatively, knit the whole notebook with the **Knit** button (RStudio) or
+  the **Render** button (VS Code).
+
+Every chunk below should run without errors. If one fails, ask a helper -
+that is exactly what the self-check is for.
+
+## 1. R core and required packages
+
+```{r check-packages, message=FALSE}
+pkgs <- c("tidyverse", "viridis", "gridExtra", "httr", "jsonlite",
+          "CircStats", "FITSio", "plotly", "rgl", "manipulateWidget")
+avail <- pkgs %in% rownames(installed.packages())
+print(data.frame(package = pkgs, installed = avail), row.names = FALSE)
+
+if (!all(avail)) {
+  cat("MISSING:", paste(pkgs[!avail], collapse = ", "), "\n")
+  cat("Run this in the TERMINAL and then re-run the chunk:\n")
+  cat("  Rscript setup/install-packages.R\n")
+} else {
+  cat("All required packages are installed.\n")
+}
+```
+
+## 2. A quick static plot (ggplot2)
+
+```{r quick-ggplot, message=FALSE}
+library(ggplot2)
+ggplot(faithful, aes(x = eruptions, y = waiting)) +
+  geom_point(alpha = 0.6, color = "#246b8f") +
+  labs(title = "If you see this plot, your cloud R environment works",
+       x = "Eruption time (min)", y = "Waiting time (min)")
+```
+
+## 3. An interactive plot (plotly)
+
+Try hovering, zooming, and panning inside the rendered output.
+
+```{r quick-plotly, message=FALSE}
+library(plotly)
+plot_ly(data = faithful, x = ~eruptions, y = ~waiting,
+        type = "scatter", mode = "markers",
+        marker = list(size = 7, opacity = 0.6, color = "#246b8f")) |>
+  layout(title = "Interactive plot - hover, zoom, pan")
+```
+
+## 4. A 3D WebGL plot (rgl)
+
+`options(rgl.useNULL = TRUE)` is required in the cloud (there is no physical
+display). Drag to rotate the surface after knitting or in the Viewer pane.
+
+```{r quick-rgl, message=FALSE}
+library(rgl)
+options(rgl.useNULL = TRUE)
+open3d()
+x <- seq(-pi, pi, length.out = 40)
+z <- outer(x, x, function(a, b) sin(sqrt(a^2 + b^2)))
+persp3d(x, x, z, col = "lightblue", aspect = c(1, 1, 0.4),
+        xlab = "x", ylab = "y", zlab = "sin(r)")
+rglwidget()
+```
+
+## 5. Python bridge check (informational)
+
+The Kepler notebook can download real stellar light curves two ways: via the
+Python `lightkurve` package (fast, recommended) or via a pure-R MAST API
+fallback. **Both work; this check is informational only.**
+
+```{r check-python, message=FALSE}
+if (requireNamespace("reticulate", quietly = TRUE)) {
+  lk <- tryCatch(reticulate::py_module_available("lightkurve"),
+                 error = function(e) FALSE)
+  cat("Python 'lightkurve' available:", lk, "\n")
+} else {
+  cat("reticulate not available.\n")
+}
+cat("If FALSE above: the Kepler notebook automatically uses its pure-R MAST method.\n")
+```
+
+## 6. Say hello to Copilot (optional but recommended)
+
+Open the Copilot Chat panel (click the **Copilot icon** in the top toolbar of
+VS Code; sign in with your GitHub account if asked) and try these prompts:
+
+1. *"Explain what the chunks in this notebook do, in plain language."*
+2. *"Why does the rgl chunk in this notebook need `options(rgl.useNULL = TRUE)`?"*
+3. *"Add a new R chunk that computes summary statistics of the `faithful` dataset."*
+
+Copilot is your lab partner: it explains, suggests, and edits code. It is
+not required - every tutorial step also works without it.
+
+## 7. Next steps
+
+1. Open `notebooks/Kepler_KPT_Implementation_V5.Rmd` - the main tutorial
+   notebook (kime-phase tomography validation with Kepler stellar light
+   curves).
+2. Work through the chunks top-to-bottom. Note: the chunk
+   `download-real-kepler-unified` downloads real NASA Kepler data and may take
+   5-20 minutes the first time (unless the instructor pre-cached it - then it
+   loads instantly).
+3. Ask Copilot whenever a chunk looks mysterious, and ask instructors when
+   the *physics* looks mysterious.
